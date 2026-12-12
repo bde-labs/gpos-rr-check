@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+python3 -B -m unittest discover -s tests
+python3 -B -m gpos_rr_check samples/clean.txt
+status=0
+result=$(python3 -B -m gpos_rr_check samples/bad-range.txt) || status=$?
+[ "$status" -eq 1 ] && [ "$result" = 'error bad-range' ]
+status=0
+result=$(python3 -B -m gpos_rr_check samples/too-big.txt) || status=$?
+[ "$status" -eq 1 ] && [ "$result" = 'error too-big' ]
+python3 -B - <<'PY'
+import os
+import sys
+
+for root, dirs, files in os.walk('.', followlinks=False):
+    for name in dirs + files:
+        path = os.path.join(root, name)
+        if name == '__pycache__' or os.path.islink(path):
+            print('Forbidden project entry:', path, file=sys.stderr)
+            sys.exit(1)
+        if os.path.isfile(path):
+            with open(path, 'rb') as source:
+                if b'\0' in source.read():
+                    print('NUL byte in:', path, file=sys.stderr)
+                    sys.exit(1)
+PY
