@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gpos-rr-check"
+version = "0.1.0"
+description = "Check one saved GPOS line for three decimal strings and two published ranges."
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = []
+keywords = ["gpos", "dns", "rfc1712", "presentation", "range", "character-string"]
+
+[project.scripts]
+gpos-rr-check = "gpos_rr_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bde-labs/gpos-rr-check"
+Repository = "https://github.com/bde-labs/gpos-rr-check"
+Issues = "https://github.com/bde-labs/gpos-rr-check/issues"
+
+[tool.setuptools]
+packages = ["gpos_rr_check"]
